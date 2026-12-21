@@ -1,0 +1,13 @@
+{
+  "name": "aifactory-build-plugin",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Claude Code plugin: guided publishing for non-developers on AI Factory apps",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}

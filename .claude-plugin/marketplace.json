@@ -1,0 +1,14 @@
+{
+  "name": "itm8-aifactory-build",
+  "description": "AI Factory for business users (non-developers): change, preview and publish an app in plain words",
+  "owner": {
+    "name": "itm8"
+  },
+  "plugins": [
+    {
+      "name": "aifactory",
+      "source": "./",
+      "description": "For business users, not developers: start updating, preview, publish and undo an AI Factory app in plain words"
+    }
+  ]
+}

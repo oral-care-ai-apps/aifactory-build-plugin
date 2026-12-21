@@ -1,0 +1,6 @@
+/* itm8 webfonts
+   Miriam Libre (headings) + Fira Sans (body) + Fira Mono.
+   Served from Google Fonts. If you self-host, replace the @import
+   below with local @font-face rules pointing at the binaries.
+   When neither is available, the stacks fall back to Verdana, then Arial. */
+@import url('https://fonts.googleapis.com/css2?family=Miriam+Libre:wght@400;700&family=Fira+Sans:wght@300;400;500;600;700&family=Fira+Mono:wght@400;500&display=swap');

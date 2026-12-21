@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Update your app yourself, with Claude</title>
+<meta name="claude:search" content="A guide for business users at any organisation on changing a small business app themselves with Claude: add the plugin, start an update, preview it next to the chat and publish it through their own GitHub and Azure. It explains what happens when you publish, what Claude says no to and where data goes. A purple and white how-to page from itm8.">
+<link rel="stylesheet" href="css/itm8.css">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(var(--itm8-white),#141018);--ink:light-dark(var(--itm8-ink),#ece7f3);
+  --head:light-dark(var(--itm8-purple),#cfbde2);--muted:light-dark(#5b5b5b,#b3aabf);
+  --card:light-dark(var(--itm8-white),#211a2b);--soft:light-dark(var(--itm8-lavender-pale),#2a2136);
+  --line:light-dark(var(--itm8-grey-line),#3a3046);--pop:light-dark(#1F7A52,var(--itm8-mint))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--font-body);overflow-x:clip}
+h1,h2,h3,h4{font-family:var(--font-heading);color:var(--head);line-height:1.12;letter-spacing:-.01em;text-wrap:balance;margin:0 0 .5em}
+h2{font-size:clamp(28px,4vw,38px)}h3{font-size:21px}
+a{color:var(--head)}a:hover{color:var(--itm8-purple-700)}
+code{font-family:var(--font-mono,monospace);font-size:.92em;background:var(--soft);padding:.1em .35em;border-radius:6px;overflow-wrap:anywhere}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+section{padding:clamp(48px,7vw,88px) 0}
+.lead{font-size:clamp(18px,2vw,21px);color:var(--muted);max-width:62ch}
+
+/* hero */
+.hero{background:var(--itm8-purple);color:#fff;position:relative;overflow:hidden;padding:28px 0 clamp(48px,7vw,80px)}
+.hero .arch{position:absolute;right:-40px;bottom:-30px;width:clamp(220px,32vw,420px);opacity:.3;pointer-events:none}
+.hero header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:clamp(36px,6vw,64px)}
+.hero header img{height:36px}
+.badge{display:inline-flex;font-weight:600;font-size:13px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center;position:relative}
+.hero h1{color:#fff;font-size:clamp(34px,5.4vw,56px);line-height:1.05;letter-spacing:-.02em}
+.hero p{color:#f1ebf8;font-size:clamp(18px,2vw,21px);max-width:34ch;margin:0 0 24px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 22px;border-radius:999px;font-weight:600;font-size:16px;text-decoration:none;border:2px solid var(--itm8-green);background:var(--itm8-green);color:var(--itm8-black);transition:transform .14s var(--ease-standard)}
+.btn:hover{color:var(--itm8-black);transform:translateY(-1px)}
+.btn.ghost{background:transparent;border-color:#fff;color:#fff;margin-left:8px}
+/* mock of the chat */
+.mock{background:var(--card);color:var(--ink);border-radius:20px;box-shadow:0 18px 48px rgba(0,0,0,.25);padding:20px;display:grid;gap:12px}
+.mock .bar{display:flex;gap:6px;margin-bottom:4px}.mock .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;font-size:15px;line-height:1.45}
+.msg.me{justify-self:end;background:var(--itm8-purple);color:#fff;border-bottom-right-radius:4px}
+.msg.ai{background:var(--soft);border-bottom-left-radius:4px}
+.status{display:flex;flex-wrap:wrap;gap:6px}
+.status span{font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--soft);color:var(--head)}
+.status span.ok::after{content:" \2713";color:var(--pop)}
+.live{font-weight:600;color:var(--pop)}
+
+/* section nav */
+nav.scroll{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.scroll .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.scroll a{flex:none;text-decoration:none;font-size:15px;font-weight:500;padding:8px 14px;border-radius:999px;color:var(--ink)}
+nav.scroll a:hover{background:var(--soft);color:var(--head)}
+@media(max-width:900px){nav.scroll{position:static}}
+
+/* steps strip */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
+.step{background:var(--card);border-radius:20px;box-shadow:var(--shadow-md);padding:24px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line)}
+.step .when{font-size:13px;font-weight:600;color:var(--pop)}
+.step h3{margin:0}.step p{margin:0;font-size:15px;color:var(--muted)}
+.note{margin-top:24px;padding:16px 20px;border-radius:16px;background:var(--soft);font-weight:500}
+
+/* cards */
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--shadow-md);padding:28px;border:1px solid var(--line)}
+.tile{width:64px;height:64px;border-radius:12px;background:var(--itm8-lavender-pale);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.tile img{width:40px;height:40px}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+.muted-band{background:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.copybox{background:var(--card);border:2px solid var(--itm8-lavender);border-radius:16px;padding:18px 20px;margin:12px 0}
+.copybox p{margin:0 0 12px;font-size:15px}
+.copy{font:600 15px var(--font-body);min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid var(--itm8-purple);background:var(--itm8-purple);color:#fff;cursor:pointer}
+.copy:focus-visible,.btn:focus-visible,nav.scroll a:focus-visible{outline:none;box-shadow:var(--shadow-focus)}
+ol.flow{padding-left:1.2em}ol.flow li{margin-bottom:10px}
+
+/* the three steps */
+.big{display:grid;gap:20px}
+.big .card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.label{display:inline-block;font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;background:var(--itm8-purple);color:#fff;margin-bottom:12px}
+.says{display:grid;gap:8px}
+.says .msg{max-width:100%}
+
+/* pipeline */
+.dark{background:var(--itm8-black);color:#f3eff8;position:relative;overflow:hidden}
+.dark h2,.dark h3{color:#fff}.dark .lead{color:#cfc6da}
+.dark .arch{position:absolute;left:-50px;top:-40px;width:300px;opacity:.3;pointer-events:none;transform:scaleX(-1)}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:32px;position:relative}
+.stage{background:#231c2c;border-radius:20px;padding:22px;border-top:4px solid var(--itm8-lavender)}
+.stage.gate{border-top-color:var(--itm8-mint)}
+.stage h3{font-size:18px;margin-bottom:8px}.stage p{margin:0;font-size:15px;color:#cfc6da}
+.stage .t{display:block;font-size:13px;color:var(--itm8-mint);font-weight:600;margin-top:10px}
+.safe{margin-top:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.safe div{border:1px solid #3a3046;border-radius:16px;padding:18px;font-size:15px;color:#e5def0}
+.safe b{color:#fff;display:block;margin-bottom:4px}
+
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:16px;background:var(--card);border-radius:20px;overflow:hidden;box-shadow:var(--shadow-md)}
+th,td{text-align:left;padding:14px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--font-heading);color:var(--head);background:var(--soft);font-size:15px}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:500}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:40px}
+.tips .card h3{font-size:19px}
+
+footer{background:var(--itm8-purple);color:#fff;padding:48px 0}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
+footer img{height:32px}footer p{margin:0;color:#f1ebf8}footer a{color:#fff}
+footer .tag{font-family:var(--font-heading);font-size:22px;color:#fff}
+
+@media(max-width:960px){.steps,.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3,.safe{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.hero-grid,.two,.big .card,.tips{grid-template-columns:minmax(0,1fr)}.steps,.pipe{grid-template-columns:minmax(0,1fr)}.btn.ghost{margin:10px 0 0}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 16px;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;font-weight:600;color:var(--head)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<div class="hero">
+  <img class="arch" src="assets/fifth-element-white.svg" alt="" aria-hidden="true">
+  <div class="wrap">
+    <header>
+      <img src="assets/itm8-logo-white.svg" alt="itm8">
+      <span class="badge">AI Factory · guide for business users</span>
+    </header>
+    <div class="hero-grid">
+      <div>
+        <h1>Update your app yourself, with Claude</h1>
+        <p>Tell Claude what you want changed, in your own words. See it on your laptop straight away. Say <em>publish</em>, and a few minutes later it's live. Your code, your GitHub, your Azure, your sign-in.</p>
+        <a class="btn" href="#before">Get started →</a><a class="btn ghost" href="#publish">What happens when I publish?</a>
+      </div>
+      <div class="mock" aria-label="Example conversation with Claude">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="msg me">Add a column for cost centre to the expenses list.</div>
+        <div class="msg ai">Done: the list now shows the cost centre after the amount. It's open on the right, with test data.</div>
+        <div class="msg me">Publish</div>
+        <div class="status"><span class="ok">Checking</span><span class="ok">Publishing</span><span class="ok">Testing</span><span class="ok">Going live</span></div>
+        <div class="msg ai"><span class="live">Your change is live.</span> Say <em>undo the last publish</em> if you want it out again.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav class="scroll" aria-label="Sections"><div class="wrap">
+  <a href="#short">In short</a><a href="#before">Before you start</a><a href="#everyday">Every time</a><a href="#publish">When you publish</a><a href="#no">What Claude says no to</a><a href="#good">Good to know</a><a href="#help">Help</a>
+</div></nav>
+
+<section id="short"><div class="wrap">
+  <h2>In short</h2>
+  <p class="lead">For people who own or look after a small business app and want to change it without waiting for a developer. You don't need to know anything about code, GitHub or Azure.</p>
+  <div class="steps">
+    <div class="step"><span class="when">½ minute</span><h3>Start</h3><p>Type <code>/aifactory:build</code> and choose <b>Start updating my app</b>. Claude gets the latest version and opens it next to the chat.</p></div>
+    <div class="step"><span class="when">1–2 minutes a change</span><h3>Change</h3><p>Say what you want, e.g. <em>"Sort the list by date, newest first"</em>. The app next to the chat updates.</p></div>
+    <div class="step"><span class="when">as long as you like</span><h3>Look</h3><p>Ask for more changes, or say <em>undo</em>. Nothing you do here reaches the live app.</p></div>
+    <div class="step"><span class="when">about 5 minutes</span><h3>Publish</h3><p>Say <b>publish</b> and confirm. Claude checks it, tries it on a test copy, then puts it live.</p></div>
+  </div>
+  <p class="note">Only apps your app team has set up for it can use it. Everything stays in your organisation: the code is in your GitHub, the app runs in your Azure, and you sign in with your own work account.</p>
+</div></section>
+
+<section id="before" class="muted-band"><div class="wrap">
+  <h2>Before you start (once)</h2>
+  <p class="lead">Three things to have, one plugin to add, and one sign-in. After that, it's the same three steps every time.</p>
+  <div class="grid3" style="margin-top:28px">
+    <div class="card"><div class="tile"><img src="assets/development.png" alt=""></div><h3>The Claude desktop app</h3><p>Signed in with the Claude account your organisation gives you, with the <b>Code</b> tab. It opens your preview in a pane next to the chat.</p></div>
+    <div class="card"><div class="tile"><img src="assets/security-shield.png" alt=""></div><h3>Access to your app</h3><p>Your app team gives you access to the app on your organisation's GitHub. That may be github.com or your company's own GitHub address.</p></div>
+    <div class="card"><div class="tile"><img src="assets/uptime.png" alt=""></div><h3>A few free tools</h3><p>Git, GitHub CLI and Node.js, from your IT team or software portal. Docker Desktop only for apps with a database. Claude tells you if anything is missing.</p></div>
+  </div>
+
+  <div class="two" style="margin-top:48px">
+    <div>
+      <h3>Add the plugin</h3>
+      <p>The plugin teaches Claude this way of working. If your IT team switched it on for you, there's nothing to do: type <code>/aifactory</code> in a new Code session and you'll see <code>/aifactory:build</code>.</p>
+      <p>Otherwise, your IT or app team gives you the plugin's address: a link to your organisation's own copy on GitHub. Open the Claude desktop app, go to the <b>Code</b> tab, start a new session in any folder, and send Claude this message with that link filled in:</p>
+      <div class="copybox">
+        <p id="installmsg">Please add the Claude Code plugin marketplace &lt;the plugin address you were given&gt; and install the plugin aifactory@itm8-aifactory-build for my user.</p>
+        <button class="copy" id="copyinstall" type="button">Copy message</button>
+      </div>
+      <p>Claude may ask you to allow a command or two. Then close the session and start a new one: the plugin loads when a session starts.</p>
+    </div>
+    <div>
+      <h3>Sign in and get your app</h3>
+      <p>In a new Code session, type <code>/aifactory:build</code>. The first time, Claude helps you:</p>
+      <ol class="flow">
+        <li><b>Sign in to your GitHub.</b> Claude gives you one line to run and your browser opens. You sign in there with your normal work sign-in. If your company asks you to approve the GitHub CLI for your organisation, do that on the same page. Claude never sees or types your password.</li>
+        <li><b>Get your app.</b> Give Claude the app's GitHub link, which your app team can send you. It copies the app to a folder called <b>AI Factory apps</b> in your home folder.</li>
+        <li><b>Open that folder.</b> Next time, start your Code session in your app's folder.</li>
+      </ol>
+    </div>
+  </div>
+</div></section>
+
+<section id="everyday"><div class="wrap">
+  <h2>Every time: three steps</h2>
+  <p class="lead">Open the Claude desktop app, <b>Code</b> tab, a new session in your app's folder, and type <code>/aifactory:build</code>. You get a short menu with only what makes sense right now.</p>
+  <div class="big" style="margin-top:28px">
+    <div class="card">
+      <div><span class="label">Step 1</span><h3>Start updating my app</h3><p>Claude gets the newest version of the app, so you never work on an old copy, and opens it in the browser pane to the right of the chat.</p><p>That copy runs only on your laptop, with test data. Nobody else sees it, and your real data never comes to your laptop.</p></div>
+      <div class="says"><div class="msg ai">Your update has started, and the app is open on the right. Nothing you do there reaches the live app. Tell me in your own words what you want to change.</div></div>
+    </div>
+    <div class="card">
+      <div><span class="label">Step 2</span><h3>Show my app, and change it</h3><p>Tell Claude what you want. It makes the change and the app next to the chat updates. Keep going:</p><ul><li><b>More changes:</b> just say them.</li><li><b>Don't like it:</b> say <em>undo</em>. Every change can be taken back.</li><li><b>Lost track:</b> choose <b>What's going on?</b> in the menu.</li></ul><p>You can stop any time. Next time, Claude asks if you want to carry on.</p></div>
+      <div class="says">
+        <div class="msg me">Add a column for cost centre to the expenses list.</div>
+        <div class="msg me">Make the save button green and move it to the right.</div>
+        <div class="msg me">Sort the list by date, newest first.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div><span class="label">Step 3</span><h3>Publish</h3><p>Say <b>publish</b>. Claude tells you what will go live and asks you to confirm. You follow the progress, and after about five minutes you get the live link.</p><p><b>Changed your mind?</b> Type <code>/aifactory:build</code> and choose <b>Undo the last publish</b>. The previous version goes back live the same safe way.</p></div>
+      <div class="says">
+        <div class="msg ai">The cost centre column will go live once the checks pass. Publish now?</div>
+        <div class="status"><span class="ok">Checking</span><span class="ok">Publishing</span><span class="ok">Testing</span><span class="ok">Going live</span></div>
+        <div class="msg ai"><span class="live">Your change is live.</span></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="publish" class="dark">
+  <img class="arch" src="assets/fifth-element-white.svg" alt="" aria-hidden="true">
+  <div class="wrap" style="position:relative">
+  <h2>What happens when you publish</h2>
+  <p class="lead">You don't need to know this to use it. It's why you can't break the live app by accident: every change passes the same gates in your own GitHub and Azure, and if one fails, the live app stays as it was.</p>
+  <div class="pipe">
+    <div class="stage"><h3>You say publish</h3><p>And confirm. Nothing goes anywhere before that.</p><span class="t">you</span></div>
+    <div class="stage gate"><h3>Checks on your laptop</h3><p>Does the app still build, and do its automatic tests pass?</p><span class="t">½ minute</span></div>
+    <div class="stage gate"><h3>Your organisation's checks</h3><p>The change goes to your app on your GitHub and the same checks run again there.</p><span class="t">1–2 minutes</span></div>
+    <div class="stage gate"><h3>Test copy</h3><p>The change goes to a test copy of the app in your Azure, and an automatic smoke test opens it.</p><span class="t">1 minute</span></div>
+    <div class="stage gate"><h3>Live app</h3><p>Only then does the same version go live, and the smoke test runs again.</p><span class="t">1 minute</span></div>
+  </div>
+  <div class="safe">
+    <div><b>A failed gate stops it</b>Nothing goes live, and Claude tells you in plain words what happened and what to do.</div>
+    <div><b>Your app team sets the rules</b>Some files are locked, and some apps send your change to them for review before it goes live.</div>
+    <div><b>Everything is recorded</b>On your GitHub: who changed what, when, and which version is live. Any publish can be rolled back.</div>
+  </div>
+</div></section>
+
+<section id="no"><div class="wrap">
+  <h2>What Claude will say no to</h2>
+  <p class="lead">Some things aren't for this way of working. Claude tells you why and suggests another way. Not sure? Just ask before it changes anything.</p>
+  <table class="stack" style="margin-top:24px">
+    <thead><tr><th>You ask for</th><th>Claude says</th><th>Why</th></tr></thead>
+    <tbody id="norows"></tbody>
+  </table>
+</div></section>
+
+<section id="good" class="muted-band"><div class="wrap">
+  <h2>Good to know</h2>
+  <div class="tips" style="margin-top:24px">
+    <div class="card"><h3>You're the one publishing</h3><p>Claude writes text for you when you ask. Read it before you say <em>publish</em>. Claude says when it wrote the wording itself, and asks you for a source instead of making up figures, names or quotes.</p></div>
+    <div class="card"><h3>Nothing is lost</h3><p>Your changes stay on your laptop until you publish. Closing the session doesn't lose them: next time, Claude asks whether to continue.</p></div>
+    <div class="card"><h3>Where your data goes</h3><p>The app's code stays in your GitHub and the app runs in your Azure. Claude reads the parts of the code it needs and what you write in the chat, under your organisation's agreement for Claude. Test data on your laptop is never real data.</p></div>
+    <div class="card"><h3>Keep secrets out</h3><p>Don't paste passwords, keys or personal data into the chat. Claude refuses to put anything that looks like a password or key into the app.</p></div>
+  </div>
+  <h3>If something goes wrong</h3>
+  <table class="stack">
+    <thead><tr><th>You see</th><th>Do this</th></tr></thead>
+    <tbody id="fixrows"></tbody>
+  </table>
+</div></section>
+
+<footer id="help"><div class="wrap">
+  <div><img src="assets/itm8-logo-white.svg" alt="itm8"><p style="margin-top:14px"><b>Help:</b> your app team sets your app up for this, gives you access and helps when you're stuck. Claude names them when it can't go further.</p><p style="margin-top:6px;font-size:15px">The plugin is made by itm8 as part of AI Factory.</p></div>
+  <p class="tag">Let's build today's and tomorrow's IT. Together.</p>
+</div></footer>
+
+<script>
+{
+  const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const no=[
+    ['A form that collects names, e-mail addresses or other personal data','Asks your app team first','Personal data needs a proper place to be stored and approval (GDPR)'],
+    ['"Save it in the browser for now"','No','Data saved in one person\'s browser never reaches your organisation'],
+    ['A login, payments or a connection to another system','Asks your app team','That\'s development work, not a change you make yourself'],
+    ['Made-up figures, customer names or quotes','Asks you for the source','You publish it under your organisation\'s name'],
+    ['Changes to how the app is deployed or secured','No, these files are locked','Only your app team changes them']
+  ];
+  const fix=[
+    ['"This app isn\'t set up for guided publishing yet"','Ask your app team to set it up'],
+    ['A tool is missing','Ask your IT team, or install it from your software portal, then tell Claude "done"'],
+    ['Claude can\'t find your app after you signed in','Check you can open the app\'s link in your browser. If you can, approve the GitHub CLI for your organisation on GitHub, or ask your IT team'],
+    ['A check failed when publishing','Claude explains it. Often it can fix it; otherwise it names who to ask'],
+    ['The app next to the chat is blank','Say "show my app" again'],
+    ['Anything else','Choose "What\'s going on?", or contact your app team']
+  ];
+  const rows=a=>a.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('');
+  document.getElementById('norows').innerHTML=rows(no);
+  document.getElementById('fixrows').innerHTML=rows(fix);
+  const btn=document.getElementById('copyinstall');
+  btn.addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(document.getElementById('installmsg').textContent.trim());btn.textContent='Copied';}
+    catch(e){btn.textContent='Select the text and copy it';}
+    setTimeout(()=>{btn.textContent='Copy message'},2500);
+  });
+}
+</script>
+</body>
+</html>

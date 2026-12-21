@@ -1,0 +1,7 @@
+/* itm8 design system — single entry point.
+   Link this one file: <link rel="stylesheet" href="css/itm8.css"> */
+@import url("fonts.css");
+@import url("colors.css");
+@import url("typography.css");
+@import url("spacing.css");
+@import url("base.css");

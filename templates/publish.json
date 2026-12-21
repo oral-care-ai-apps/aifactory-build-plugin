@@ -1,0 +1,20 @@
+{
+  "$comment": "Copy to .aifactory/publish.json in the app repository. Set only by the team that runs the app's pipeline (the customer's own platform team, or itm8 when itm8 runs it): CODEOWNERS must require their review for .aifactory/. Fields and defaults: README, \".aifactory/publish.json\". null means \"detect\".",
+  "appName": "Contoso Expenses",
+  "autoPublish": true,
+  "productionUrl": "https://expenses.contoso.example",
+  "testUrl": "https://expenses-test.contoso.example",
+  "deployWorkflow": "deploy.yml",
+  "production": {
+    "trigger": "merge"
+  },
+  "contact": "the Contoso app team (apps@contoso.example)",
+  "preview": {
+    "command": "npm run dev",
+    "port": 5173,
+    "launchConfig": null
+  },
+  "protectedPaths": [],
+  "packageManager": null,
+  "prepare": []
+}

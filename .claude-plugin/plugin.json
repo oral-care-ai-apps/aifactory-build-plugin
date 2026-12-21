@@ -1,0 +1,19 @@
+{
+  "name": "aifactory",
+  "version": "0.3.0",
+  "description": "For non-technical business users, not developers. Guided publishing on AI Factory apps: /aifactory:build opens a menu to start updating an app, preview it in the browser pane, publish it through the app's existing GitHub pipeline and undo a publish. Plain words only: the user never hears about branches, commits or pull requests. Auto-publish only for repositories the app's platform team has opted in with .aifactory/publish.json; everything else goes to review. Guards block force pushes, direct pushes to main, new packages, edits to pipeline, infrastructure and database files, .env files and secret-shaped values.",
+  "author": {
+    "name": "itm8"
+  },
+  "license": "LicenseRef-itm8-proprietary",
+  "keywords": [
+    "itm8",
+    "ai-factory",
+    "publish",
+    "non-developer",
+    "citizen-developer",
+    "preview",
+    "github",
+    "business-user"
+  ]
+}
