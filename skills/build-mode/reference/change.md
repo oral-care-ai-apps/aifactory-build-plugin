@@ -11,7 +11,7 @@ The person describes what they want ("add a column for the cost centre", "make t
    browser (local storage, cookies) in place of the app's own storage, or add sign-in, payments or
    a connection to another system. Say why in one sentence, then: "That part of the app is managed
    by <contact>, so I can't change it here." Offer to write a short request they can send to the
-   contact in `.aifactory/publish.json`. Smaller parts of the request that stay in bounds
+   contact (`app.contact` in the state). Smaller parts of the request that stay in bounds
    can still be done.
 4. **Text you write yourself.** When the person didn't give the exact words, write them, and say
    afterwards that you wrote them so they read it before publishing. Never invent figures,

@@ -1,6 +1,6 @@
 ---
 name: build-mode
-description: Guided, plain-language flow for a non-developer who updates a small AI Factory app - start updating, preview it in the browser pane, publish to production through the existing GitHub Enterprise pipeline, undo the last change or the last publish, and see what is going on. Use when someone in an AI Factory app folder (one with .aifactory/publish.json) says things like "start updating my app", "show me my app", "publish", "make it live", "undo", "go back", "what's going on", or runs /aifactory:build.
+description: Guided, plain-language flow for a non-developer who updates a small AI Factory app - start updating, preview it in the browser pane, publish to production through the existing GitHub Enterprise pipeline, undo the last change or the last publish, and see what is going on. Use when someone in an AI Factory app folder (one with .aifactory/publish.json, or whose settings come with the plugin) says things like "start updating my app", "show me my app", "publish", "make it live", "undo", "go back", "what's going on", or runs /aifactory:build.
 ---
 
 # AI Factory build mode
@@ -28,7 +28,7 @@ look at the result, and say *publish*. You do all the GitHub work behind the sce
 - One short message per step. No command output, no file paths, no code unless asked. Say what
   you are about to do in a few words, then do it.
 - When something fails: say in one sentence what happened and what happens next. Fix and retry
-  once if it's clearly yours to fix. Otherwise stop and name the contact from `.aifactory/publish.json`.
+  once if it's clearly yours to fix. Otherwise stop and name the contact (`app.contact` in the state).
 - Run shell commands one at a time, exactly in the form given in the reference files, with no
   `2>&1`, pipes or redirects. That form is pre-approved, so the person sees no permission prompts.
   If a command is denied by the guard, explain the reason in plain words. Don't look for a way around it.
@@ -64,6 +64,6 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/state.mjs"
 
 ## Who may publish without review
 
-Only apps whose `.aifactory/publish.json` has `"autoPublish": true`. The team that runs the app's
-pipeline sets that file, and it's protected. For every other app, and for any change that touches a protected part, *Publish* sends
+Only apps whose settings have `"autoPublish": true`: in the app's `.aifactory/publish.json`, or in
+this plugin's `apps/` folder. The team that runs the app's pipeline sets them; the person can't. For every other app, and for any change that touches a protected part, *Publish* sends
 the change for review instead. Tell the person this in one sentence, and say who reviews it.

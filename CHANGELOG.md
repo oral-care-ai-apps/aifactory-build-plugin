@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 - 2026-12-21
+
+- Setup and Start accept an app whose settings come with the plugin (`apps/` folder), instead of
+  saying it isn't set up because it has no `.aifactory/publish.json` of its own.
+
 ## 0.4.0 - 2026-12-21
 
 - **Opt an app in without touching its repository:** its settings can live in the plugin's own

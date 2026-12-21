@@ -2,7 +2,7 @@
 
 Say: "Getting the latest version of <app>…"
 
-1. `node "${CLAUDE_PLUGIN_ROOT}/scripts/state.mjs"`. Not set up or no `.aifactory/publish.json`:
+1. `node "${CLAUDE_PLUGIN_ROOT}/scripts/state.mjs"`. Not set up, or `app.hasPublishConfig` false:
    go to [setup.md](setup.md).
 2. **An update already in progress** (`work.inUpdate`, or `work.otherUpdates` not empty): ask
    whether to continue it ("You have unpublished changes from <date of last checkpoint>: continue

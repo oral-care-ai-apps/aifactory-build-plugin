@@ -42,7 +42,8 @@ their own company account; whoever runs the app's pipeline decides where it depl
 
    Then move the session there. In the Claude desktop app use the change-directory tool. Elsewhere,
    ask them to open that folder in Claude.
-4. **Check it's ready for guided publishing.** If `.aifactory/publish.json` is missing, say: "This
-   app isn't set up for guided publishing yet. Ask the team that looks after it to set it up." Then
-   stop. Don't create that file yourself: it's protected.
+4. **Check it's ready for guided publishing.** If `app.hasPublishConfig` is false in the state (the
+   app's settings are neither in the app nor in the plugin), say: "This app isn't set up for guided
+   publishing yet. Ask the team that looks after it to set it up." Then stop. Don't create
+   `.aifactory/publish.json` yourself: it's protected.
 5. Offer **Start updating my app**.

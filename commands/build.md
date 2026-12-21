@@ -12,8 +12,8 @@ Get the state first, quietly (do not show the output):
 node "${CLAUDE_PLUGIN_ROOT}/scripts/state.mjs"
 ```
 
-It prints JSON: `setup` (missing tools, sign-in), `app` (whether this folder is an AI Factory app
-and its `.aifactory/publish.json`), `work` (an update in progress, unpublished changes) and
+It prints JSON: `setup` (missing tools, sign-in), `app` (whether this folder is an AI Factory app,
+and its settings from `.aifactory/publish.json` or the plugin's `apps/` folder), `work` (an update in progress, unpublished changes) and
 `lastPublish`.
 
 If `$ARGUMENTS` names an action (start, preview, publish, undo, status, setup, or the same in other
