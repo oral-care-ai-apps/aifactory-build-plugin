@@ -56,8 +56,9 @@ gh pr create --base main --title "<plain summary>" --body "<what changed, in the
 
 ## 4. Live automatically, or review
 
-- **`autoPublish` true** (from step 1): `gh pr merge --auto --squash --delete-branch`. The pipeline
-  merges it as soon as the checks pass.
+- **`autoPublish` true** (from step 1): `gh pr merge --auto --<mergeMethod> --delete-branch`, with
+  `mergeMethod` from step 1 (`squash` unless the app uses another). The pipeline merges it as soon
+  as the checks pass.
 - **Otherwise:** don't merge. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/record-publish.mjs" <pr> - waiting-review "<their words>"`.
   Say: "Your change is waiting for review by <contact>. It goes live when they approve it. I'll show
   you where it stands whenever you ask *what's going on*." Then stop.
@@ -68,12 +69,21 @@ Say: "It's being tested. This usually takes a few minutes; I'll tell you as each
 The waits are long and silent, so say one short line when each part ends ("The checks passed",
 "The test copy works", "It's going live") instead of staying quiet.
 
-1. `gh pr checks --watch`. If a check fails, run `gh run view <id> --log-failed`, explain in one
-   sentence, fix it if it's the person's change (save a checkpoint, `git push`, watch again), or
-   stop and name the contact.
+1. `gh pr checks --watch`. If a check fails, run `gh run view <id> --log-failed` and read it:
+   - **A person has to look** (the log or the pull request's comment says `needs-person`, "needs a
+     person" or similar): this is not a mistake. Say "The automatic check wants a person to look at
+     this change. <contact> does that; once they clear it, it goes live by itself." Record
+     `waiting-review` (step 4 of *Watch it* below, with status `waiting-review`) and stop. Auto-merge
+     stays on, so nothing more is needed from the person. Tell them to let <contact> know, in case
+     nobody is notified automatically.
+   - **The change broke something:** explain in one sentence, fix it if it's the person's change
+     (save a checkpoint, `git push`, watch again).
+   - **Anything else:** stop and name the contact.
 2. When it has merged (`gh pr view --json state,mergeCommit`, state `MERGED`), find the deploy run
-   on the merge. It can take up to a minute to appear: run this again, at most five times, until
-   it lists one.
+   on the merge. Some pipelines start the deploy only after another workflow has finished on main
+   (a gate or CI run), so it can take 15 minutes to appear. Check once a minute, at most 20 times,
+   saying "Still waiting for the deploy to start…" every few checks. Wait with `sleep 60`
+   (PowerShell: `Start-Sleep 60`) between checks; it's pre-approved.
    `gh run list --workflow <production.workflow> --branch main --commit <mergeCommit.oid> --json databaseId,status,conclusion`
    Then `gh run watch <databaseId> --exit-status`.
 3. **How production is reached** (`production.trigger` from step 1):
@@ -84,7 +94,11 @@ The waits are long and silent, so say one short line when each part ends ("The c
      (the newest one, created after your command) and `gh run watch <databaseId> --exit-status`.
      If `production.command` is null, the app's settings are incomplete: say the change is on the
      test copy and that <contact> puts it live. Record `waiting-review`. Stop.
-4. Record it: `node "${CLAUDE_PLUGIN_ROOT}/scripts/record-publish.mjs" <pr> <mergeCommit> live "<their words>"`
+4. If `healthPath` from step 1 is set (the pipeline has no check of its own on the live app), check
+   it: `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-live.mjs" <productionUrl> <healthPath without the leading />`.
+   It waits up to 5 minutes, because some apps sleep when nobody uses them. `ok` false: say the
+   deploy finished but the app doesn't answer, name the contact, and offer Undo.
+5. Record it: `node "${CLAUDE_PLUGIN_ROOT}/scripts/record-publish.mjs" <pr> <mergeCommit> live "<their words>"`
    (or `failed`). Use what the person asked for, in their words (max 200 characters), so Undo and
    *what's going on* can find it again by what they remember.
 

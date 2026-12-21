@@ -53,6 +53,12 @@ them and refuses, in plain words, what they don't allow, such as forms that coll
 
 Set by the app's platform team; the file is protected, so the business user can't change it.
 
+**Without changing the app's repository:** put the same settings in this plugin's repository, at
+`apps/<host>/<owner>/<repo>.json` (all lowercase, e.g. `apps/github.com/contoso/expenses.json`). The
+plugin uses it when the app has no `.aifactory/publish.json` of its own, matched by the app's
+`origin` address. Only people who can write to the plugin's repository can change it, and every
+user gets it with the next plugin update.
+
 | Field | Default | What it does |
 |---|---|---|
 | `appName` | the folder name | What Claude calls the app |
@@ -66,6 +72,9 @@ Set by the app's platform team; the file is protected, so the business user can'
 | `preview.command`, `preview.port` | `<pm> run dev`, `5173` | How the preview starts, when the plugin writes the launch settings |
 | `preview.launchConfig` | none | When the repository tracks its own `.claude/launch.json`: which configuration to use. Otherwise the one on `preview.port`, or the only one. That file is never edited |
 | `protectedPaths` | `[]` | Extra paths that always go to review, on top of the built-in list |
+| `branchPrefix` | `update/` | How the app's change branches are named, when its own flow uses something else (e.g. `change/`) |
+| `mergeMethod` | `squash` | `squash`, `merge` or `rebase`: how auto-merge merges, to match the app's rules |
+| `healthPath` | none | For pipelines without a smoke test: after the deploy, Publish checks `productionUrl` + this path (e.g. `/healthz`) and waits up to 5 minutes for a sleeping app to wake up |
 
 ## Who may publish without review
 

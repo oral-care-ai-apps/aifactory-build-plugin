@@ -1,0 +1,25 @@
+{
+  "$comment": "Settings for the RI&E app (github.com/oral-care-ai-apps/oc.rei-audit.webapp), kept here so the app's repository doesn't change. Production is the app's one deployed environment, updated by deploy.yml after the gate passes on main.",
+  "appName": "RI&E",
+  "autoPublish": true,
+  "productionUrl": "https://oc-rie-dev-app.wonderfulfield-c21bd84c.swedencentral.azurecontainerapps.io",
+  "deployWorkflow": "deploy.yml",
+  "production": { "trigger": "merge" },
+  "healthPath": "/healthz",
+  "contact": "your itm8 contact",
+  "branchPrefix": "change/",
+  "mergeMethod": "merge",
+  "packageManager": "pnpm",
+  "preview": { "command": "pnpm dev", "port": 8080 },
+  "protectedPaths": [
+    "backend/db/**",
+    "backend/server/auth*.ts",
+    "backend/server/authorize.ts",
+    "backend/server/graph.ts",
+    "backend/server/ai.ts",
+    "backend/server/config.ts",
+    "scripts/**",
+    "CLAUDE.md",
+    ".claude/**"
+  ]
+}

@@ -16,7 +16,7 @@ look at the result, and say *publish*. You do all the GitHub work behind the sce
 
   | You do | You say |
   |---|---|
-  | create an `update/…` branch | "I've started an update" |
+  | create an update branch (`app.branchPrefix`) | "I've started an update" |
   | checkpoint commit | (say nothing; offer "Undo last change") |
   | run tests and build | "I'm checking that everything still works" |
   | push, PR, auto-merge | "I'm publishing your change" |

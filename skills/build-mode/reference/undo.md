@@ -27,7 +27,7 @@ This goes through the same pipeline as a publish, so it takes the same few minut
 4. Start from the latest version:
    ```
    git fetch origin
-   git switch -c update/<yyyymmdd>-undo-<pr> origin/main
+   git switch -c <app.branchPrefix><yyyymmdd>-undo-<pr> origin/main
    git revert --no-edit <mergeCommit>
    ```
    On a conflict, say that later changes built on it, so it can't be taken out by itself, and

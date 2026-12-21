@@ -166,3 +166,41 @@ test('protected paths cover monorepos, lockfiles and dependencies', () => {
     assert.ok(!isProtected(f), f);
   }
 });
+
+test('app-specific branch prefix and merge method', () => {
+  const cfg = { ...on, branchPrefix: 'change/', mergeMethod: 'merge' };
+  for (const c of ['git switch -c change/20261221-button', 'git switch change/20261221-button', 'gh pr merge 17 --auto --merge', 'git branch --list change/*', 'sleep 60', 'Start-Sleep 60']) {
+    assert.equal(decision(checkCommand(c, ctx(cfg))), 'allow', c);
+  }
+  assert.equal(decision(checkCommand('gh pr merge 17 --auto --squash', ctx(cfg))), 'deny', 'other merge method');
+  assert.equal(decision(checkCommand('git switch -c update/20261221-x', ctx(cfg))), 'ask', 'other prefix is not pre-approved');
+  assert.equal(decision(checkCommand('gh pr merge 17 --auto --squash', ctx(on))), 'allow', 'default stays squash');
+  assert.equal(decision(checkCommand('sleep 600', ctx(cfg))), 'ask');
+});
+
+test('app settings from the plugin, matched by the repository address', async () => {
+  const { remoteSlug, readPublishConfig } = await import('../lib/config.mjs');
+  const { execFileSync } = await import('node:child_process');
+  const { mkdirSync, existsSync } = await import('node:fs');
+  const { fileURLToPath } = await import('node:url');
+  const pluginRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const dir = mkdtempSync(path.join(tmpdir(), 'aif-remote-'));
+  const appsDir = path.join(pluginRoot, 'apps', 'example.test', 'contoso');
+  const appFile = path.join(appsDir, 'expenses.app.json');
+  const hadApps = existsSync(path.join(pluginRoot, 'apps'));
+  try {
+    execFileSync('git', ['init', '-q', dir]);
+    execFileSync('git', ['-C', dir, 'remote', 'add', 'origin', 'https://example.test/Contoso/Expenses.App.git']);
+    assert.equal(remoteSlug(dir), 'example.test/contoso/expenses.app');
+    assert.equal(readPublishConfig(dir), null, 'no settings anywhere');
+    mkdirSync(appsDir, { recursive: true });
+    writeFileSync(appFile, JSON.stringify({ autoPublish: true, branchPrefix: 'change/', mergeMethod: 'merge', healthPath: '/healthz' }));
+    const cfg = readPublishConfig(dir);
+    assert.deepEqual([cfg.source, cfg.autoPublish, cfg.branchPrefix, cfg.mergeMethod, cfg.healthPath], ['plugin', true, 'change/', 'merge', '/healthz']);
+    execFileSync('git', ['-C', dir, 'remote', 'set-url', 'origin', 'git@example.test:contoso/expenses.app.git']);
+    assert.equal(readPublishConfig(dir)?.source, 'plugin', 'ssh remote matches too');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(hadApps ? path.join(pluginRoot, 'apps', 'example.test') : path.join(pluginRoot, 'apps'), { recursive: true, force: true });
+  }
+});

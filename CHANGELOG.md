@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.0 - 2026-12-21
+
+- **Opt an app in without touching its repository:** its settings can live in the plugin's own
+  repository, at `apps/<host>/<owner>/<repo>.json`, matched by the app's address.
+- **Fits an app's existing flow:** `branchPrefix` (e.g. `change/`) and `mergeMethod` (`merge`,
+  `rebase` or `squash`) in the settings; the guard pre-approves exactly those and refuses another
+  merge method.
+- **"Needs a person" from an automatic check** is explained as a review, not a failure: the change
+  waits, and goes live by itself once it's cleared.
+- **Deploys that start after another workflow** (a gate on main): Publish waits up to 20 minutes for
+  the deploy run to appear, with a short wait between checks that is pre-approved.
+- **Live check after the deploy** for pipelines without one (`healthPath`): `scripts/check-live.mjs`
+  waits up to 5 minutes for an app that sleeps when idle.
+- The app's own Claude instructions still apply to what a change may contain; the plugin handles
+  saving, publishing and following the deploy.
+
 ## 0.3.0 - 2026-12-18
 
 - **npm, pnpm and yarn.** The plugin finds the app's package manager (publish.json, then

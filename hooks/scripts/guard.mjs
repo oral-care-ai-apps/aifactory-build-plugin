@@ -34,8 +34,7 @@ const APP_ALLOW = [
   /^git (?:status|diff|log|show|ls-files|remote -v|stash list)(?: [^;&|<>`$]*)?$/,
   /^git fetch(?: origin)?(?: --prune)?$/,
   /^git pull --ff-only(?: origin main)?$/,
-  /^git (?:switch|checkout) (?:main|update\/[\w.-]+)$/,
-  /^git (?:switch -c|checkout -b) update\/[\w.-]+(?: origin\/main)?$/,
+  /^git (?:switch|checkout) main$/,
   /^git add (?:-A|\.)$/,
   /^git commit -m (?:"[^"`$]*"|'[^']*')$/,
   /^git merge (?:--no-edit )?origin\/main$/,
@@ -43,25 +42,41 @@ const APP_ALLOW = [
   /^git revert --no-edit [0-9a-f]{7,40}$/,
   /^git revert --no-edit HEAD$/,
   /^git rev-parse(?: --[\w-]+)*(?: [\w/@^~.-]+)?$/,
-  /^git branch(?: --show-current| --list(?: update\/\*| "update\/\*"| 'update\/\*')?)?$/,
+  /^git branch(?: --show-current)?$/,
   /^git push(?: -u origin HEAD)?$/,
   /^gh pr (?:view|checks|list|status|diff)(?: [^;&|<>`$]*)?$/,
   /^gh pr create (?:[^;&|<>`$]*)$/,
-  /^gh pr merge(?: \d+)? --auto --squash(?: --delete-branch)?$/,
   /^gh run (?:list|view|watch)(?: [^;&|<>`$]*)?$/,
   /^(?:cp|Copy-Item) \.env\.example \.env$/,
   // Installs that only follow the lockfile, and running the app's own scripts. The exact install
   // command for this app comes from detectPackageManager(); see appAllow().
   /^(?:npm|pnpm|yarn) run [\w:.-]+$/,
   /^npm test$/,
+  // Waiting between checks on a deploy that starts late.
+  /^(?:sleep (?:[1-9]|[1-9]\d|1[0-7]\d|180)|Start-Sleep(?: -Seconds)? (?:[1-9]|[1-9]\d|1[0-7]\d|180))$/,
 ];
 
 // Adding, removing or upgrading packages changes package.json and the lockfile, which are
 // protected: that's for the app's developers.
 const PACKAGE_CHANGE = /^(?:npm (?:i|install|add|uninstall|remove|rm|un|update|upgrade|up)(?: (?!-g (?:pnpm|yarn)\b)[^\s]+)+|pnpm (?:add|remove|rm|uninstall|update|up|upgrade)\b|pnpm (?:i|install) (?!--frozen-lockfile$)\S|yarn (?:add|remove|upgrade|up)\b|npx\s)/;
 
+const esc = (x) => x.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+
+// Commands whose exact form depends on the app: its branch prefix and merge method.
+function appSpecific(cfg) {
+  const prefix = esc(cfg?.branchPrefix ?? 'update/');
+  const method = cfg?.mergeMethod ?? 'squash';
+  return [
+    new RegExp(`^git (?:switch|checkout) ${prefix}[\\w.-]+$`),
+    new RegExp(`^git (?:switch -c|checkout -b) ${prefix}[\\w.-]+(?: origin\\/main)?$`),
+    new RegExp(`^git branch --list(?: ${prefix}\\*| "${prefix}\\*"| '${prefix}\\*')?$`),
+    new RegExp(`^gh pr merge(?: \\d+)? --auto --${method}(?: --delete-branch)?$`),
+  ];
+}
+
 function appAllow(seg, cfg) {
   if (APP_ALLOW.some((re) => re.test(seg))) return true;
+  if (appSpecific(cfg).some((re) => re.test(seg))) return true;
   if (cfg?.packageManager?.install && seg === cfg.packageManager.install) return true;
   // The one production deploy command the app's owners configured, for opted-in apps only.
   if (cfg?.autoPublish && cfg?.production?.command && seg === cfg.production.command) return true;
@@ -110,6 +125,10 @@ export function checkCommand(cmd, { root, cfg, branch }) {
     if (/\bgh\b.*\bpr\b.*\bmerge\b/.test(seg)) {
       if (!/--auto\b/.test(seg)) return decide('deny', 'Changes are merged by the pipeline after the checks pass (--auto), never directly.');
       if (!cfg?.autoPublish) return decide('deny', `This app is not opted in to publishing without review. The change waits for review by ${contact}.`);
+      const method = cfg?.mergeMethod ?? 'squash';
+      if (/--(?:squash|merge|rebase)\b/.test(seg) && !new RegExp(`--${method}\\b`).test(seg)) {
+        return decide('deny', `This app's pull requests are merged with --${method}.`);
+      }
     }
     if (/\bgh\b.*\bworkflow\b.*\brun\b/.test(seg)) {
       if (!cfg?.autoPublish) return decide('deny', `Deploys of this app are started by ${contact}.`);

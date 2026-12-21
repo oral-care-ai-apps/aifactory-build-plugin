@@ -55,6 +55,10 @@ const app = {
   folder: root,
   isGitRepo: Boolean(root),
   hasPublishConfig: Boolean(cfg),
+  configSource: cfg?.source ?? null,
+  branchPrefix: cfg?.branchPrefix ?? WORK_PREFIX,
+  mergeMethod: cfg?.mergeMethod ?? 'squash',
+  healthPath: cfg?.healthPath ?? null,
   publishConfigInvalid: Boolean(cfg?.invalid),
   name: cfg?.appName ?? (root ? path.basename(root) : null),
   autoPublish: Boolean(cfg?.autoPublish),
@@ -76,8 +80,9 @@ const app = {
 let work = null;
 if (root) {
   const branch = git(['branch', '--show-current'], root);
-  const updates = (git(['branch', '--list', `${WORK_PREFIX}*`, '--format=%(refname:short)'], root) ?? '').split('\n').filter(Boolean);
-  const inUpdate = Boolean(branch?.startsWith(WORK_PREFIX));
+  const prefix = cfg?.branchPrefix ?? WORK_PREFIX;
+  const updates = (git(['branch', '--list', `${prefix}*`, '--format=%(refname:short)'], root) ?? '').split('\n').filter(Boolean);
+  const inUpdate = Boolean(branch?.startsWith(prefix));
   const ahead = inUpdate ? Number(git(['rev-list', '--count', 'origin/main..HEAD'], root) ?? 0) : 0;
   const uncommitted = (git(['status', '--porcelain'], root) ?? '').split('\n').filter(Boolean).length;
   const checkpoints = inUpdate

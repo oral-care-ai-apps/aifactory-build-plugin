@@ -16,7 +16,7 @@ if (!cfg) reasons.push('not-an-aifactory-app');
 if (cfg?.invalid) reasons.push('publish-config-invalid');
 
 const branch = root ? git(['branch', '--show-current'], root) : null;
-if (!branch?.startsWith(WORK_PREFIX)) reasons.push('no-update-in-progress');
+if (!branch?.startsWith(cfg?.branchPrefix ?? WORK_PREFIX)) reasons.push('no-update-in-progress');
 
 const dirty = root ? (git(['status', '--porcelain'], root) ?? '') : '';
 if (dirty) reasons.push('unsaved-changes');
@@ -59,5 +59,8 @@ process.stdout.write(JSON.stringify({
   reasons,
   checks,
   production: cfg?.production ?? null,
+  mergeMethod: cfg?.mergeMethod ?? 'squash',
+  healthPath: cfg?.healthPath ?? null,
+  productionUrl: cfg?.productionUrl ?? null,
   contact: cfg?.contact ?? 'the team that looks after this app',
 }, null, 2));

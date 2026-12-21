@@ -13,9 +13,9 @@ Say: "Getting the latest version of <app>…"
    git switch main
    git pull --ff-only origin main
    ```
-4. Start the update, named after today and a two-word slug of what they said they want, or `change`:
+4. Start the update (`app.branchPrefix` is usually `update/`; some apps use their own), named after today and a two-word slug of what they said they want, or `change`:
    ```
-   git switch -c update/<yyyymmdd>-<slug>
+   git switch -c <app.branchPrefix><yyyymmdd>-<slug>
    ```
 5. Get the app ready to run (skip what is already done, see `app` in the state). Use the app's
    own package manager: `app.packageManager.install` to install and `app.packageManager.run <script>`
