@@ -30,13 +30,14 @@ Type **`/aifactory:build`** and pick from the menu.
 3. **Show my app.** The app opens next to the chat, with test data. Not happy? Say what to change,
    or *"undo that"*.
 4. **Publish.** Claude asks before it sends anything. Then it checks your change, puts it live and
-   tells you when it's done, with the link to the app. This takes **15 to 20 minutes**. You can keep
-   working while you wait.
+   tells you when it's done, with the link to the app. No one needs to approve it. This takes
+   **15 to 20 minutes**. You can keep working while you wait.
 
 ## While you wait
 
-- **"A person has to look at this change."** That's normal, not a mistake: itm8 reviews it. Tell
-  your itm8 contact. Once they clear it, your change goes live by itself.
+- **"A person has to look at this change."** Rare: only when the automatic check finds something
+  serious, such as a password in the code, or can't finish. Then tell your itm8 contact. Ordinary
+  changes never stop here.
 - **A check failed.** Claude tells you why in one sentence and offers to fix it.
 - **The app is slow to open.** It sleeps when nobody uses it and takes about a minute to wake up.
 
